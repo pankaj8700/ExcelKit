@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ExcelKit — Excel Ecosystem</title>
+  <meta name="description" content="Free online Excel toolkit — convert CSV/XLSX to JSON, JSON to Excel, compress, merge, split and clean Excel files instantly." />
+  <meta name="keywords" content="excel to json, json to excel, xlsx converter, csv to json, excel tools online, free excel converter" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:title" content="ExcelKit — Free Excel Toolkit" />
+  <meta property="og:description" content="Convert, clean, analyze and export Excel files online for free." />
+  <meta property="og:type" content="website" />
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    :root{
+      --primary:#4f46e5;--primary-dark:#4338ca;--green:#059669;--green-dark:#047857;
+      --orange:#d97706;--red:#dc2626;--bg:#f0f2f5;--card:#fff;--text:#1a1a2e;--sub:#888;
+    }
+    body{font-family:'Segoe UI',sans-serif;background:var(--bg);color:var(--text);}
+
+    /* NAV */
+    nav{background:#fff;border-bottom:1px solid #e5e7eb;padding:0 24px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:50;height:60px;}
+    .nav-logo{font-size:18px;font-weight:800;color:var(--primary);white-space:nowrap;}
+    .hamburger{background:none;border:none;cursor:pointer;display:flex;flex-direction:column;gap:5px;padding:4px;flex-shrink:0;}
+    .hamburger span{display:block;width:22px;height:2px;background:var(--text);border-radius:2px;transition:all .3s;}
+    .hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+    .hamburger.open span:nth-child(2){opacity:0;}
+    .hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+    .nav-links{display:flex;gap:4px;overflow-x:auto;flex:1;}
+    .nav-link{padding:6px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;border:none;background:none;color:var(--sub);transition:background .15s,color .15s;}
+    .nav-link:hover{background:#f3f4f6;color:var(--text);}
+    .nav-link.active{background:#ede9fe;color:var(--primary);}
+
+    /* SIDEBAR */
+    .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:90;}
+    .sidebar-overlay.active{display:block;}
+    .sidebar{position:fixed;top:0;left:-280px;width:280px;height:100vh;background:#fff;z-index:95;
+      box-shadow:4px 0 24px rgba(0,0,0,.1);transition:left .3s ease;display:flex;flex-direction:column;}
+    .sidebar.open{left:0;}
+    .sidebar-header{padding:20px 20px 16px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;}
+    .sidebar-header .logo{font-size:17px;font-weight:800;color:var(--primary);}
+    .sidebar-close{background:none;border:none;font-size:20px;cursor:pointer;color:#aaa;}
+    .sidebar-close:hover{color:#333;}
+    .sidebar-nav{flex:1;overflow-y:auto;padding:12px 10px;}
+    .sidebar-section{margin-bottom:6px;}
+    .sidebar-section-label{font-size:10px;font-weight:700;color:#bbb;text-transform:uppercase;letter-spacing:.08em;padding:8px 10px 4px;}
+    .sidebar-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;
+      font-size:13px;font-weight:600;color:#444;transition:background .15s,color .15s;border:none;background:none;width:100%;text-align:left;}
+    .sidebar-item:hover{background:#f3f4f6;color:var(--text);}
+    .sidebar-item.active{background:#ede9fe;color:var(--primary);}
+    .sidebar-item .s-icon{font-size:16px;width:20px;text-align:center;}
+    .sidebar-footer{padding:16px 20px;border-top:1px solid #e5e7eb;font-size:12px;color:#bbb;}
+
+    /* MAIN */
+    main{max-width:1100px;margin:0 auto;padding:40px 24px;}
+    .section{display:none;}.section.active{display:block;}
+    .section-title{font-size:22px;font-weight:700;margin-bottom:6px;}
+    .section-sub{font-size:14px;color:var(--sub);margin-bottom:28px;}
+
+    /* CATEGORY GRID */
+    .cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-bottom:40px;}
+    .cat-card{background:var(--card);border-radius:14px;padding:24px 20px;cursor:pointer;border:2px solid transparent;
+      box-shadow:0 2px 12px rgba(0,0,0,.06);transition:border-color .2s,transform .2s,box-shadow .2s;}
+    .cat-card:hover{border-color:var(--primary);transform:translateY(-3px);box-shadow:0 8px 24px rgba(79,70,229,.1);}
+    .cat-card.active-cat{border-color:var(--primary);background:#faf9ff;}
+    .cat-card .icon{font-size:32px;margin-bottom:10px;}
+    .cat-card h3{font-size:15px;font-weight:700;margin-bottom:4px;}
+    .cat-card p{font-size:12px;color:var(--sub);line-height:1.5;}
+
+    /* TOOL GRID */
+    .tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;}
+    .tool-card{background:var(--card);border-radius:12px;padding:20px 16px;cursor:pointer;border:1.5px solid #e5e7eb;
+      box-shadow:0 2px 8px rgba(0,0,0,.04);transition:border-color .15s,box-shadow .15s;}
+    .tool-card:hover{border-color:var(--primary);box-shadow:0 4px 16px rgba(79,70,229,.1);}
+    .tool-card .t-icon{font-size:24px;margin-bottom:8px;}
+    .tool-card h4{font-size:13px;font-weight:700;margin-bottom:3px;}
+    .tool-card p{font-size:11px;color:var(--sub);line-height:1.4;}
+    .badge{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+    .b-blue{background:#ede9fe;color:var(--primary);}
+    .b-green{background:#d1fae5;color:var(--green);}
+    .b-orange{background:#fef3c7;color:var(--orange);}
+    .b-red{background:#fee2e2;color:var(--red);}
+    .tools-section{margin-top:8px;}
+    .tools-label{font-size:13px;font-weight:700;color:var(--sub);margin-bottom:12px;text-transform:uppercase;letter-spacing:.05em;}
+
+    /* OVERLAY / PANEL */
+    .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);justify-content:center;align-items:center;z-index:100;}
+    .overlay.active{display:flex;}
+    .panel{background:#fff;border-radius:16px;padding:36px;width:460px;max-height:90vh;overflow-y:auto;
+      box-shadow:0 20px 60px rgba(0,0,0,.15);animation:slideUp .25s ease;position:relative;}
+    .panel-close{position:absolute;top:14px;right:18px;background:none;border:none;font-size:20px;cursor:pointer;color:#aaa;}
+    .panel-close:hover{color:#333;}
+    .panel h2{font-size:18px;font-weight:700;margin-bottom:4px;}
+    .panel p.hint{font-size:13px;color:var(--sub);margin-bottom:20px;}
+    @keyframes slideUp{from{transform:translateY(30px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+
+    .upload-area{border:2px dashed #d0d7e3;border-radius:12px;padding:30px 20px;text-align:center;
+      cursor:pointer;transition:border-color .2s,background .2s;position:relative;}
+    .upload-area:hover,.upload-area.dragover{border-color:var(--primary);background:#f5f3ff;}
+    .upload-area input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;}
+    .upload-area .u-icon{font-size:30px;margin-bottom:8px;}
+    .upload-area p{font-size:13px;color:#555;}
+    .upload-area span{color:var(--primary);font-weight:600;}
+    .file-info{margin-top:10px;font-size:13px;color:var(--primary);font-weight:500;display:none;}
+
+    .btn{width:100%;padding:12px;border:none;border-radius:10px;font-size:14px;font-weight:600;
+      cursor:pointer;margin-top:14px;transition:background .2s,opacity .2s;}
+    .btn-primary{background:var(--primary);color:#fff;}.btn-primary:hover{background:var(--primary-dark);}
+    .btn-green{background:var(--green);color:#fff;}.btn-green:hover{background:var(--green-dark);}
+    .btn-secondary{background:#f3f4f6;color:#555;}.btn-secondary:hover{background:#e5e7eb;}
+    .btn:disabled{opacity:.5;cursor:not-allowed;}
+
+    .loader{display:none;text-align:center;margin-top:12px;font-size:13px;color:var(--sub);}
+    .loader span{display:inline-block;width:7px;height:7px;background:var(--primary);border-radius:50%;margin:0 3px;animation:bounce .8s infinite alternate;}
+    .loader span:nth-child(2){animation-delay:.2s;}.loader span:nth-child(3){animation-delay:.4s;}
+    @keyframes bounce{from{transform:translateY(0);opacity:.4;}to{transform:translateY(-6px);opacity:1;}}
+
+    /* SHEET MODAL */
+    .sheet-modal{background:#fff;border-radius:16px;padding:36px;width:420px;box-shadow:0 20px 60px rgba(0,0,0,.15);animation:slideUp .25s ease;}
+    .sheet-modal h2{font-size:18px;font-weight:700;margin-bottom:4px;}
+    .sheet-modal .hint{font-size:13px;color:var(--sub);margin-bottom:14px;}
+    .select-all-row{display:flex;justify-content:flex-end;margin-bottom:10px;}
+    .select-all-row button{background:none;border:none;color:var(--primary);font-size:13px;font-weight:600;cursor:pointer;}
+    .sheet-list{display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;}
+    .sheet-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1.5px solid #e5e7eb;border-radius:10px;cursor:pointer;transition:border-color .15s,background .15s;}
+    .sheet-item:hover{border-color:var(--primary);background:#f5f3ff;}
+    .sheet-item input{width:16px;height:16px;accent-color:var(--primary);cursor:pointer;}
+    .sheet-item label{font-size:13px;font-weight:500;cursor:pointer;flex:1;}
+    .modal-actions{display:flex;gap:10px;margin-top:20px;}
+    .modal-actions .btn{margin-top:0;}
+
+    .toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#1a1a2e;color:#fff;
+      padding:11px 22px;border-radius:10px;font-size:13px;display:none;z-index:300;}
+  </style>
+</head>
+<body>
+
+<nav>
+  <button class="hamburger" id="hamburger" onclick="toggleSidebar()">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="nav-logo">⚡ ExcelKit</div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="showSection('home',this)">🏠 Home</button>
+    <button class="nav-link" onclick="showSection('convert',this)">🔄 Convert</button>
+    <button class="nav-link" onclick="showSection('fileops',this)">📁 File Ops</button>
+    <button class="nav-link" onclick="showSection('clean',this)">🧹 Data Clean</button>
+    <button class="nav-link" onclick="showSection('analyze',this)">📊 Analyze</button>
+    <button class="nav-link" onclick="showSection('compare',this)">🔍 Compare</button>
+    <button class="nav-link" onclick="showSection('export',this)">📤 Export</button>
+  </div>
+</nav>
+
+<!-- Sidebar -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <span class="logo">⚡ ExcelKit</span>
+    <button class="sidebar-close" onclick="toggleSidebar()">✕</button>
+  </div>
+  <div class="sidebar-nav">
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Menu</div>
+      <button class="sidebar-item active" onclick="showSection('home',this);toggleSidebar()"><span class="s-icon">🏠</span>Home</button>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Tools</div>
+      <button class="sidebar-item" onclick="showSection('convert',this);toggleSidebar()"><span class="s-icon">🔄</span>Convert</button>
+      <button class="sidebar-item" onclick="showSection('fileops',this);toggleSidebar()"><span class="s-icon">📁</span>File Operations</button>
+      <button class="sidebar-item" onclick="showSection('clean',this);toggleSidebar()"><span class="s-icon">🧹</span>Data Cleaning</button>
+      <button class="sidebar-item" onclick="showSection('analyze',this);toggleSidebar()"><span class="s-icon">📊</span>Analyze</button>
+      <button class="sidebar-item" onclick="showSection('compare',this);toggleSidebar()"><span class="s-icon">🔍</span>Compare</button>
+      <button class="sidebar-item" onclick="showSection('export',this);toggleSidebar()"><span class="s-icon">📤</span>Export</button>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Quick Actions</div>
+      <button class="sidebar-item" onclick="openPanel('toJson');toggleSidebar()"><span class="s-icon">📊</span>File → JSON</button>
+      <button class="sidebar-item" onclick="openPanel('toXlsx');toggleSidebar()"><span class="s-icon">📋</span>JSON → XLSX</button>
+      <button class="sidebar-item" onclick="openPanel('compress');toggleSidebar()"><span class="s-icon">🗜️</span>Compress XLSX</button>
+      <button class="sidebar-item" onclick="openPanel('dedupe');toggleSidebar()"><span class="s-icon">🪄</span>Remove Duplicates</button>
+    </div>
+  </div>
+  <div class="sidebar-footer">ExcelKit v1.0 — Excel Ecosystem</div>
+</div>
+
+<main>
+
+  <!-- HOME -->
+  <div class="section active" id="sec-home">
+    <div class="section-title">Welcome to ExcelKit</div>
+    <div class="section-sub">Your all-in-one Excel ecosystem — convert, clean, analyze, compare and export</div>
+    <div class="cat-grid">
+      <div class="cat-card" onclick="showSection('convert',null)">
+        <div class="icon">🔄</div><h3>Convert</h3><p>Transform files between formats — JSON, CSV, XLSX and more</p>
+      </div>
+      <div class="cat-card" onclick="showSection('fileops',null)">
+        <div class="icon">📁</div><h3>File Operations</h3><p>Merge, split, compress Excel files</p>
+      </div>
+      <div class="cat-card" onclick="showSection('clean',null)">
+        <div class="icon">🧹</div><h3>Data Cleaning</h3><p>Remove duplicates, fix types, trim whitespace</p>
+      </div>
+      <div class="cat-card" onclick="showSection('analyze',null)">
+        <div class="icon">📊</div><h3>Analyze</h3><p>Preview data, column stats, find & replace</p>
+      </div>
+      <div class="cat-card" onclick="showSection('compare',null)">
+        <div class="icon">🔍</div><h3>Compare</h3><p>Diff two Excel files or sheets side by side</p>
+      </div>
+      <div class="cat-card" onclick="showSection('export',null)">
+        <div class="icon">📤</div><h3>Export</h3><p>Export Excel to PDF, HTML, Markdown</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONVERT -->
+  <div class="section" id="sec-convert">
+    <div class="section-title">🔄 Convert</div>
+    <div class="section-sub">Transform your files between different formats</div>
+    <div class="tool-grid">
+      <div class="tool-card" onclick="openPanel('toJson')">
+        <div class="t-icon">📊</div><h4>File → JSON</h4>
+        <p>Convert CSV or XLSX to JSON with sheet selection</p>
+        <span class="badge b-blue">.csv/.xlsx → .json</span>
+      </div>
+      <div class="tool-card" onclick="openPanel('toXlsx')">
+        <div class="t-icon">📋</div><h4>JSON → XLSX</h4>
+        <p>Convert JSON back to Excel spreadsheet</p>
+        <span class="badge b-green">.json → .xlsx</span>
+      </div>
+      <div class="tool-card" onclick="openPanel('csvToXlsx')">
+        <div class="t-icon">📄</div><h4>CSV → XLSX</h4>
+        <p>Convert CSV file to Excel format</p>
+        <span class="badge b-blue">.csv → .xlsx</span>
+      </div>
+      <div class="tool-card" onclick="openPanel('xlsxToCsv')">
+        <div class="t-icon">🗂️</div><h4>XLSX → CSV</h4>
+        <p>Export each sheet as a separate CSV file</p>
+        <span class="badge b-orange">.xlsx → .csv</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILE OPS -->
+  <div class="section" id="sec-fileops">
+    <div class="section-title">📁 File Operations</div>
+    <div class="section-sub">Manage and optimize your Excel files</div>
+    <div class="tool-grid">
+      <div class="tool-card" onclick="openPanel('compress')">
+        <div class="t-icon">🗜️</div><h4>Compress XLSX</h4>
+        <p>Reduce file size without removing data or features</p>
+        <span class="badge b-green">Size Reducer</span>
+      </div>
+      <div class="tool-card" onclick="openPanel('merge')">
+        <div class="t-icon">🔗</div><h4>Merge Files</h4>
+        <p>Combine multiple Excel files into one workbook</p>
+        <span class="badge b-blue">Multi-file</span>
+      </div>
+      <div class="tool-card" onclick="openPanel('split')">
+        <div class="t-icon">✂️</div><h4>Split File</h4>
+        <p>Split sheets into separate Excel files</p>
+        <span class="badge b-orange">Split</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DATA CLEAN -->
+  <div class="section" id="sec-clean">
+    <div class="section-title">🧹 Data Cleaning</div>
+    <div class="section-sub">Fix common data quality issues in your Excel files</div>
+    <div class="tool-grid">
+      <div class="tool-card" onclick="openPanel('dedupe')">
+        <div class="t-icon">🪄</div><h4>Remove Duplicates</h4>
+        <p>Find and remove duplicate rows by selected columns</p>
+        <span class="badge b-red">Deduplicate</span>
+      </div>
+      <div class="tool-card" onclick="openPanel('trimws')">
+        <div class="t-icon">✂️</div><h4>Trim Whitespace</h4>
+        <p>Remove leading/trailing spaces from all cells</p>
+        <span class="badge b-blue">Clean</span>
+      </div>
+      <div class="tool-card" onclick="openPanel('emptyrows')">
+        <div class="t-icon">🗑️</div><h4>Remove Empty Rows</h4>
+        <p>Delete all completely empty rows and columns</p>
+        <span class="badge b-orange">Clean</span>
+      </div>
+      <div class="tool-card" onclick="openPanel('fixtypes')">
+        <div class="t-icon">🔧</div><h4>Fix Data Types</h4>
+        <p>Convert numbers stored as text to proper numeric type</p>
+        <span class="badge b-green">Fix</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANALYZE -->
+  <div class="section" id="sec-analyze">
+    <div class="section-title">📊 Analyze</div>
+    <div class="section-sub">Explore and understand your data</div>
+    <div class="tool-grid">
+      <div class="tool-card" onclick="openPanel('preview')">
+        <div class="t-icon">👁️</div><h4>Data Preview</h4>
+        <p>View your Excel data as a table without downloading</p>
+        <span class="badge b-blue">Preview</span>
+      </div>
+      <div class="tool-card" onclick="openPanel('stats')">
+        <div class="t-icon">📈</div><h4>Column Stats</h4>
+        <p>Min, max, avg, null count, unique values per column</p>
+        <span class="badge b-green">Stats</span>
+      </div>
+      <div class="tool-card" onclick="openPanel('findreplace')">
+        <div class="t-icon">🔎</div><h4>Find & Replace</h4>
+        <p>Find and replace values across entire file</p>
+        <span class="badge b-orange">Edit</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPARE -->
+  <div class="section" id="sec-compare">
+    <div class="section-title">🔍 Compare</div>
+    <div class="section-sub">Spot differences between files or sheets</div>
+    <div class="tool-grid">
+      <div class="tool-card" onclick="openPanel('compareFiles')">
+        <div class="t-icon">📂</div><h4>Compare Two Files</h4>
+        <p>Row-level diff between two Excel files</p>
+        <span class="badge b-red">Diff</span>
+      </div>
+      <div class="tool-card" onclick="openPanel('compareSheets')">
+        <div class="t-icon">📋</div><h4>Compare Two Sheets</h4>
+        <p>Compare sheets within the same workbook</p>
+        <span class="badge b-orange">Diff</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXPORT -->
+  <div class="section" id="sec-export">
+    <div class="section-title">📤 Export</div>
+    <div class="section-sub">Export Excel data to other formats</div>
+    <div class="tool-grid">
+      <div class="tool-card" onclick="openPanel('toHtml')">
+        <div class="t-icon">🌐</div><h4>Excel → HTML</h4>
+        <p>Export sheets as HTML tables</p>
+        <span class="badge b-blue">.xlsx → .html</span>
+      </div>
+      <div class="tool-card" onclick="openPanel('toMarkdown')">
+        <div class="t-icon">📝</div><h4>Excel → Markdown</h4>
+        <p>Export sheets as Markdown tables</p>
+        <span class="badge b-green">.xlsx → .md</span>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- File to JSON Panel -->
+<div class="overlay" id="panel-toJson">
+  <div class="panel">
+    <button class="panel-close" onclick="closePanel('panel-toJson')">✕</button>
+    <h2>File → JSON</h2><p class="hint">Upload .csv or .xlsx to convert to JSON</p>
+    <div class="upload-area" id="ua-toJson">
+      <input type="file" id="fi-toJson" accept=".csv,.xlsx"/>
+      <div class="u-icon">📂</div>
+      <p><span>Click to upload</span> or drag & drop</p>
+      <p style="font-size:12px;color:#aaa;margin-top:4px;">.csv or .xlsx only</p>
+    </div>
+    <div class="file-info" id="info-toJson">📄 <span id="fname-toJson"></span></div>
+    <button class="btn btn-primary" id="btn-toJson" disabled>Upload & Select Sheets</button>
+    <div class="loader" id="load-toJson"><span></span><span></span><span></span></div>
+  </div>
+</div>
+
+<!-- Sheet Selector -->
+<div class="overlay" id="panel-sheets">
+  <div class="sheet-modal">
+    <h2>Select Sheets</h2><p class="hint">Choose sheets to include in JSON output</p>
+    <div class="select-all-row"><button onclick="toggleAll()">Select / Deselect All</button></div>
+    <div class="sheet-list" id="sheetList"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closePanel('panel-sheets')">Cancel</button>
+      <button class="btn btn-primary" id="btn-convertSheets" onclick="convertSheets()">Convert & Download</button>
+    </div>
+  </div>
+</div>
+
+<!-- JSON to XLSX Panel -->
+<div class="overlay" id="panel-toXlsx">
+  <div class="panel">
+    <button class="panel-close" onclick="closePanel('panel-toXlsx')">✕</button>
+    <h2>JSON → XLSX</h2><p class="hint">Upload .json to convert to Excel</p>
+    <div class="upload-area" id="ua-toXlsx">
+      <input type="file" id="fi-toXlsx" accept=".json"/>
+      <div class="u-icon">📋</div>
+      <p><span>Click to upload</span> or drag & drop</p>
+    </div>
+    <div class="file-info" id="info-toXlsx">📄 <span id="fname-toXlsx"></span></div>
+    <button class="btn btn-green" id="btn-toXlsx" disabled>Convert & Download XLSX</button>
+    <div class="loader" id="load-toXlsx"><span></span><span></span><span></span></div>
+  </div>
+</div>
+
+<!-- Coming Soon Panel (shared) -->
+<div class="overlay" id="panel-soon">
+  <div class="panel" style="text-align:center;">
+    <button class="panel-close" onclick="closePanel('panel-soon')">✕</button>
+    <div style="font-size:48px;margin:16px 0;">🚧</div>
+    <h2 id="soon-title">Coming Soon</h2>
+    <p class="hint" id="soon-desc">This feature is under development</p>
+    <button class="btn btn-secondary" onclick="closePanel('panel-soon')">Close</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // SIDEBAR
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('sidebarOverlay').classList.toggle('active');
+    document.getElementById('hamburger').classList.toggle('open');
+  }
+
+  // NAV
+  function showSection(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('sec-' + id).classList.add('active');
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    else {
+      document.querySelectorAll('.nav-link').forEach(l => {
+        if (l.textContent.toLowerCase().includes(id)) l.classList.add('active');
+      });
+    }
+  }
+
+  // PANELS
+  const comingSoon = {
+    csvToXlsx:    ['CSV → XLSX', 'Convert CSV files to Excel format'],
+    xlsxToCsv:    ['XLSX → CSV', 'Export each sheet as a separate CSV'],
+    compress:     ['Compress XLSX', 'Reduce file size without losing data'],
+    merge:        ['Merge Files', 'Combine multiple Excel files into one'],
+    split:        ['Split File', 'Split sheets into separate files'],
+    dedupe:       ['Remove Duplicates', 'Find and remove duplicate rows'],
+    trimws:       ['Trim Whitespace', 'Remove spaces from all cells'],
+    emptyrows:    ['Remove Empty Rows', 'Delete empty rows and columns'],
+    fixtypes:     ['Fix Data Types', 'Convert text-stored numbers to numeric'],
+    preview:      ['Data Preview', 'View Excel data as a table'],
+    stats:        ['Column Stats', 'Min, max, avg, null count per column'],
+    findreplace:  ['Find & Replace', 'Find and replace values across file'],
+    compareFiles: ['Compare Two Files', 'Row-level diff between two Excel files'],
+    compareSheets:['Compare Two Sheets', 'Compare sheets within same workbook'],
+    toHtml:       ['Excel → HTML', 'Export sheets as HTML tables'],
+    toMarkdown:   ['Excel → Markdown', 'Export sheets as Markdown tables'],
+  };
+
+  function openPanel(id) {
+    if (id === 'toJson' || id === 'toXlsx') {
+      document.getElementById('panel-' + id).classList.add('active');
+    } else if (comingSoon[id]) {
+      document.getElementById('soon-title').textContent = comingSoon[id][0];
+      document.getElementById('soon-desc').textContent = comingSoon[id][1];
+      document.getElementById('panel-soon').classList.add('active');
+    }
+  }
+
+  function closePanel(id) { document.getElementById(id).classList.remove('active'); }
+
+  document.querySelectorAll('.overlay').forEach(o => {
+    o.addEventListener('click', e => { if (e.target === o) o.classList.remove('active'); });
+  });
+
+  // FILE TO JSON
+  let fileId = null;
+  setupUpload('toJson', 'Upload & Select Sheets', async (file) => {
+    const form = new FormData(); form.append('file', file);
+    const res = await fetch('/get_sheets/', { method: 'POST', body: form });
+    const data = await res.json();
+    if (!res.ok) { showToast(data.detail || 'Upload failed'); return; }
+    fileId = data.file_id;
+    renderSheets(data.sheets);
+    closePanel('panel-toJson');
+    document.getElementById('panel-sheets').classList.add('active');
+  });
+
+  function renderSheets(sheets) {
+    const list = document.getElementById('sheetList');
+    list.innerHTML = '';
+    sheets.forEach(s => {
+      const item = document.createElement('div'); item.className = 'sheet-item';
+      item.innerHTML = `<input type="checkbox" id="s_${s}" value="${s}" checked/><label for="s_${s}">📋 ${s}</label>`;
+      item.addEventListener('click', e => { if (e.target.tagName !== 'INPUT') item.querySelector('input').checked = !item.querySelector('input').checked; });
+      list.appendChild(item);
+    });
+  }
+
+  function toggleAll() {
+    const cbs = document.querySelectorAll('#sheetList input');
+    const all = [...cbs].every(c => c.checked);
+    cbs.forEach(c => c.checked = !all);
+  }
+
+  async function convertSheets() {
+    const selected = [...document.querySelectorAll('#sheetList input:checked')].map(c => c.value);
+    if (!selected.length) { showToast('Select at least one sheet'); return; }
+    const btn = document.getElementById('btn-convertSheets');
+    btn.disabled = true; btn.textContent = 'Converting...';
+    const form = new FormData(); form.append('file_id', fileId);
+    selected.forEach(s => form.append('selected_sheets', s));
+    try {
+      const res = await fetch('/convert/', { method: 'POST', body: form });
+      if (!res.ok) { const e = await res.json(); showToast(e.detail || 'Failed'); return; }
+      downloadBlob(await res.blob(), res.headers.get('Content-Disposition'), 'output.json');
+      closePanel('panel-sheets'); showToast('✅ JSON downloaded!');
+    } catch { showToast('Something went wrong.'); }
+    finally { btn.disabled = false; btn.textContent = 'Convert & Download'; }
+  }
+
+  // JSON TO XLSX
+  setupUpload('toXlsx', 'Convert & Download XLSX', async (file) => {
+    const form = new FormData(); form.append('file', file);
+    const res = await fetch('/json_to_xlsx/', { method: 'POST', body: form });
+    if (!res.ok) { const e = await res.json(); showToast(e.detail || 'Failed'); return; }
+    downloadBlob(await res.blob(), res.headers.get('Content-Disposition'), 'output.xlsx');
+    closePanel('panel-toXlsx'); showToast('✅ XLSX downloaded!');
+  });
+
+  // HELPERS
+  function setupUpload(key, btnLabel, onSubmit) {
+    const fi = document.getElementById('fi-' + key);
+    const btn = document.getElementById('btn-' + key);
+    const ua = document.getElementById('ua-' + key);
+    const loader = document.getElementById('load-' + key);
+
+    fi.addEventListener('change', () => {
+      if (fi.files.length) {
+        document.getElementById('fname-' + key).textContent = fi.files[0].name;
+        document.getElementById('info-' + key).style.display = 'block';
+        btn.disabled = false;
+      }
+    });
+
+    ua.addEventListener('dragover', e => { e.preventDefault(); ua.classList.add('dragover'); });
+    ua.addEventListener('dragleave', () => ua.classList.remove('dragover'));
+    ua.addEventListener('drop', e => { e.preventDefault(); ua.classList.remove('dragover'); fi.files = e.dataTransfer.files; fi.dispatchEvent(new Event('change')); });
+
+    btn.addEventListener('click', async () => {
+      if (!fi.files.length) return;
+      btn.disabled = true; loader.style.display = 'block';
+      try { await onSubmit(fi.files[0]); }
+      catch { showToast('Something went wrong.'); }
+      finally { btn.disabled = false; loader.style.display = 'none'; }
+    });
+  }
+
+  function downloadBlob(blob, disposition, fallback) {
+    const match = disposition && disposition.match(/filename=(.+)/);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = match ? match[1] : fallback; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 3000);
+  }
+</script>
+</body>
+</html>
